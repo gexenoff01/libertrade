@@ -222,7 +222,19 @@ text = text.replace(
 if "BTCUSD" not in text:
     raise SystemExit("Could not add BTCUSD to mock symbol catalog")
 
-feed_line = "self.feed = None if os.getenv(\\"PYTEST_CURRENT_TEST\\") else SiftingFeed(self.BASE.keys())"\nif feed_line not in text:
+feed_line = 'self.feed = None if os.getenv("PYTEST_CURRENT_TEST") else SiftingFeed(self.BASE.keys())'
+if feed_line not in text:
+    text = re.sub(
+        r'(class MockClient:[\\s\\S]*?def __init__\\(self, cfg: Config\\):[\\s\\S]*?self\\.next_ticket = 1000)\\n',
+        r'\\1\\n        ' + feed_line + '\\n',
+        text,
+        count=1,
+    )
+text = re.sub(
+    r'(?m)^(        self\\.feed = (?:None if os\\.getenv\\("PYTEST_CURRENT_TEST"\\) else )?SiftingFeed\\(self\\.BASE\\.keys\\(\\)\\)\\n){2,}',
+    '        ' + feed_line + '\\n',
+    text,
+)
     text = re.sub(
         r'(class MockClient:[\s\S]*?def __init__\(self, cfg: Config\):[\s\S]*?self\.next_ticket = 1000)\n',
         r'\1\n        self.feed = SiftingFeed(self.BASE.keys())\n',
