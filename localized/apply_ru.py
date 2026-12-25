@@ -16,7 +16,7 @@ replacements = {
 '"Сигналы формируются по индикаторам EMA, RSI и MACD на закрытых свечах. Это не прогноз, и ни одна стратегия " +\n                    "не гарантирует прибыль. Торговля с кредитным плечом связана с риском потерь. Сначала проверьте работу на демо-счёте."',
 },
 "DashboardScreen.kt": {
-'"Virtual demo broker: balance and trades are simulated. Market quotes are requested from SiftingIO.": "Демо-брокер: баланс и сделки виртуальные. Котировки запрашиваются у SiftingIO.",
+''"Virtual demo broker: balance and trades are simulated. Market quotes are requested from SiftingIO."': '"Демо-брокер: баланс и сделки виртуальные. Котировки запрашиваются у SiftingIO."',
         "Running on the server, scans every 20s" else "Off: you place trades manually from Signals"':
 '"Работает на сервере, проверка каждые 20 сек." else "Выключена: сделки открываются вручную в разделе «Сигналы»"',
 '"${p.volume} lots"': '"${p.volume} лота"',
