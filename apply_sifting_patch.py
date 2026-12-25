@@ -43,6 +43,7 @@ class SiftingFeed:
         self.symbols = [s for s in symbols if s in self.VENUES][:5]
         self.lock = threading.RLock()
         self.quotes = {}
+        self.rest_checked = {}
         self.bars_cache = {}
         self.ws_thread = None
         self.ws = None
@@ -119,18 +120,22 @@ class SiftingFeed:
         if symbol not in self.VENUES:
             raise SiftingFeedError(f"Unsupported SiftingIO symbol: {symbol}")
         self.connect()
-        deadline = time.time() + 8
+        # Prefer WebSocket ticks and never present a quote older than 20 seconds as live.
+        deadline = time.time() + 3
         while time.time() < deadline:
             with self.lock:
                 q = self.quotes.get(symbol)
-            if q and (time.time() * 1000 - q[2]) < 15 * 60 * 1000:
+            if q and 0 <= time.time() * 1000 - q[2] < 20_000:
                 return q[0], q[1]
             time.sleep(0.2)
-        # REST fallback is cached to avoid burning the free monthly request allowance.
+        # REST fallback: at most one request every 30 seconds per symbol.
+        now = time.time()
         with self.lock:
             cached = self.quotes.get(symbol)
-            if cached and time.time() * 1000 - cached[2] < 15 * 60 * 1000:
+            last_rest = self.rest_checked.get(symbol, 0)
+            if cached and now - last_rest < 30 and 0 <= now * 1000 - cached[2] < 15 * 60 * 1000:
                 return cached[0], cached[1]
+            self.rest_checked[symbol] = now
         venue = self.VENUES[symbol][0]
         data = self._request(f"/v1/last/quote/{venue}/{symbol}")
         try:
@@ -138,7 +143,8 @@ class SiftingFeed:
             stamp = int(data["t"])
         except (KeyError, TypeError, ValueError) as e:
             raise SiftingFeedError(f"Invalid SiftingIO quote for {symbol}") from e
-        if bid <= 0 or ask < bid or time.time() * 1000 - stamp > 15 * 60 * 1000:
+        age_ms = time.time() * 1000 - stamp
+        if bid <= 0 or ask < bid or age_ms < 0 or age_ms > 15 * 60 * 1000:
             raise SiftingFeedError(f"No fresh quote available for {symbol}")
         with self.lock:
             self.quotes[symbol] = (bid, ask, stamp)
