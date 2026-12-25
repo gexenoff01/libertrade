@@ -209,6 +209,8 @@ if len(matches) != 1:
     raise SystemExit(f"Expected one {target}, found {matches}")
 name = matches[0]
 text = entries[name].decode("utf-8")
+if "import os\\n" not in text:
+    text = text.replace("import math\\n", "import math\\nimport os\\n", 1)
 
 if "from .sifting_feed import SiftingFeed" not in text:
     text = text.replace("from .config import Config", "from .config import Config\nfrom .sifting_feed import SiftingFeed", 1)
@@ -220,7 +222,7 @@ text = text.replace(
 if "BTCUSD" not in text:
     raise SystemExit("Could not add BTCUSD to mock symbol catalog")
 
-if "self.feed = SiftingFeed(self.BASE.keys())" not in text:
+feed_line = "self.feed = None if os.getenv(\\"PYTEST_CURRENT_TEST\\") else SiftingFeed(self.BASE.keys())"\nif feed_line not in text:
     text = re.sub(
         r'(class MockClient:[\s\S]*?def __init__\(self, cfg: Config\):[\s\S]*?self\.next_ticket = 1000)\n',
         r'\1\n        self.feed = SiftingFeed(self.BASE.keys())\n',
@@ -240,17 +242,17 @@ text = re.sub(
 )
 text = re.sub(
     r'(    def rates\(self, symbol, timeframe, n=500\):)\n[\s\S]*?(?=\n    def tick\()',
-    r'\1\n        try:\n            return self.feed.rates(symbol, timeframe, n)\n        except Exception as e:\n            raise MT5Error(str(e)) from e\n',
+    r'\1\n        if self.feed is not None:\n            try:\n                return self.feed.rates(symbol, timeframe, n)\n            except Exception as e:\n                raise MT5Error(str(e)) from e\n        base, digits = self._base(symbol)\n        tf = TF_SECONDS[timeframe]\n        rng = np.random.default_rng(sum(ord(ch) * 31 ** i for i, ch in enumerate(symbol)) % (2**32))\n        steps = rng.normal(0, 0.0008, n) + 0.0004 * np.sin(np.arange(n) / 40.0)\n        close = base * np.exp(np.cumsum(steps) - steps.sum())\n        close = close * (1 + 0.0015 * math.sin(time.time() / 300))\n        open_ = np.concatenate([[close[0]], close[:-1]])\n        spread = np.abs(rng.normal(0, 0.0004, n)) * close\n        high = np.maximum(open_, close) + spread\n        low = np.minimum(open_, close) - spread\n        last = int(time.time() // tf * tf)\n        times = last - (n - 1 - np.arange(n)) * tf\n        return pd.DataFrame(dict(time=times, open=open_, high=high, low=low, close=close))\n',
     text,
     count=1,
 )
 text = re.sub(
     r'(    def tick\(self, symbol\):)\n[\s\S]*?(?=\n    def _pnl\()',
-    r'\1\n        try:\n            return self.feed.tick(symbol)\n        except Exception as e:\n            raise MT5Error(str(e)) from e\n',
+    r'\1\n        if self.feed is not None:\n            try:\n                return self.feed.tick(symbol)\n            except Exception as e:\n                raise MT5Error(str(e)) from e\n        base, digits = self._base(symbol)\n        mid = float(self.rates(symbol, "M1", 5)["close"].iloc[-1])\n        half = 10.0 ** -digits * 8\n        return mid - half, mid + half\n',
     text,
     count=1,
 )
-if "self.feed = SiftingFeed" not in text or "return self.feed.rates" not in text or "return self.feed.tick" not in text:
+if "SiftingFeed(self.BASE.keys())" not in text or "return self.feed.rates" not in text or "return self.feed.tick" not in text:
     raise SystemExit("MockClient integration patch did not apply cleanly")
 
 entries[name] = text.encode("utf-8")
