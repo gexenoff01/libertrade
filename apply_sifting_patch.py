@@ -265,3 +265,5 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
         dst.writestr(path, data)
 ARCHIVE.write_bytes(out.getvalue())
 print(f"PATCH_OK: live SiftingIO quotes + historical OHLC wired into virtual MockClient; updated {name}")
+
+# Trigger archive patch workflow after workflow registration.
