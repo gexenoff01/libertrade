@@ -1,17 +1,23 @@
 # Libertrade
 
-Android trading application with a Python FastAPI backend and MetaTrader 5 integration.
+Android trading application with a Python FastAPI backend and a virtual demo account.
 
 ## Project contents
 
-- `app/` — Android application (Kotlin / Jetpack Compose)
-- `backend/` — FastAPI backend, trading logic, risk controls, indicators, and MT5 client
-- `.github/workflows/` — Android build workflow
+- `Libertrade-Full-Source.zip` — full Android and backend source archive used by Render and the Android build workflow.
+- `.github/workflows/` — source patching and Android build workflows.
 
-## Important integration status
+## Market data
 
-MetaTrader 5 client code is included in the source. Libertex and Excent connectivity must be verified against their supported APIs before enabling live trading. Demo mode and explicit live-trading safeguards should be used during development.
+The backend's demo broker uses SiftingIO market data for supported instruments:
+- Forex: EURUSD, GBPUSD, USDJPY
+- Gold: XAUUSD
+- Crypto: BTCUSD
 
-## Source archive
+Set `SIFTING_API_KEY` in the Render environment. The key is read only from the server environment and must never be committed to this repository.
 
-The original project source archive will be added to this repository during migration.
+Market quotes and historical OHLC bars are fetched from SiftingIO. Orders, positions, balance, and P/L remain virtual in the demo broker; this integration does not connect to a live broker or send real-money orders.
+
+## Build and deployment
+
+Render extracts `Libertrade-Full-Source.zip` and installs the backend requirements. GitHub Actions builds the Android APK from the same archive.
