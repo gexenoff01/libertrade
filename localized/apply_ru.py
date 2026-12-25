@@ -17,7 +17,7 @@ replacements = {
 },
 "DashboardScreen.kt": {
 '"Virtual demo broker: balance and trades are simulated. Market quotes are requested from SiftingIO."': '"Демо-брокер: баланс и сделки виртуальные. Котировки запрашиваются у SiftingIO."',
-        "Running on the server, scans every 20s" else "Off: you place trades manually from Signals"':
+        '"Running on the server, scans every 20s" else "Off: you place trades manually from Signals"':
 '"Работает на сервере, проверка каждые 20 сек." else "Выключена: сделки открываются вручную в разделе «Сигналы»"',
 '"${p.volume} lots"': '"${p.volume} лота"',
 },
