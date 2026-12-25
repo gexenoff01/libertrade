@@ -6,6 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Libertrade-Full-Source.zip -d src
+      - name: Apply Russian interface translations
+        run: python localized/apply_ru.py src
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
