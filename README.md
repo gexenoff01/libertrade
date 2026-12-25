@@ -21,3 +21,6 @@ Market quotes and historical OHLC bars are fetched from SiftingIO. Orders, posit
 ## Build and deployment
 
 Render extracts `Libertrade-Full-Source.zip` and installs the backend requirements. GitHub Actions builds the Android APK from the same archive.
+
+
+Live quote handling prefers fresh WebSocket ticks and uses a rate-limited REST refresh when the stream is silent.
