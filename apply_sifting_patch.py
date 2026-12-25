@@ -222,7 +222,7 @@ text = text.replace(
 if "BTCUSD" not in text:
     raise SystemExit("Could not add BTCUSD to mock symbol catalog")
 
-text = re.sub(r'(?m)^        self\\.feed = SiftingFeed\\(self\\.BASE\\.keys\\(\\)\\)\\n', '', text)
+text = re.sub(r'(?m)^        self\.feed = SiftingFeed\(self\.BASE\.keys\(\)\)\n', '', text)
 feed_line = 'self.feed = None if os.getenv("PYTEST_CURRENT_TEST") else SiftingFeed(self.BASE.keys())'
 if feed_line not in text:
     text = re.sub(
