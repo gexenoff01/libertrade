@@ -236,25 +236,8 @@ text = re.sub(
     text,
 )
 text = re.sub(
-    r'(class MockClient:[\\s\\S]*?    def connect\\(self\\):)\\n        pass',
+    r'(class MockClient:[\\s\\S]*?    def connect\\(self\\):)\\n        (?:pass|if self\\.feed is not None:[\\s\\S]*?self\\.feed\\.connect\\(\\))',
     r'\\1\\n        if self.feed is not None:\\n            self.feed.connect()',
-    text,
-    count=1,
-)
-text = re.sub(
-        r'(class MockClient:[\s\S]*?def __init__\(self, cfg: Config\):[\s\S]*?self\.next_ticket = 1000)\n',
-        r'\1\n        self.feed = SiftingFeed(self.BASE.keys())\n',
-        text,
-        count=1,
-    )
-text = re.sub(
-    r'(?m)^(        self\.feed = SiftingFeed\(self\.BASE\.keys\(\)\)\n){2,}',
-    '        self.feed = SiftingFeed(self.BASE.keys())\n',
-    text,
-)
-text = re.sub(
-    r'(class MockClient:[\s\S]*?    def connect\(self\):)\n        pass',
-    r'\1\n        self.feed.connect()',
     text,
     count=1,
 )
