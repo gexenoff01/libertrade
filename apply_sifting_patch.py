@@ -258,6 +258,21 @@ if "SiftingFeed(self.BASE.keys())" not in text or "return self.feed.rates" not i
     raise SystemExit("MockClient integration patch did not apply cleanly")
 
 entries[name] = text.encode("utf-8")
+
+# Keep the UI honest: MOCK describes the virtual broker, not the quote feed.
+ui_path = "app/src/main/java/com/quantumai/trader/DashboardScreen.kt"
+ui_matches = [path for path in entries if path.endswith(ui_path)]
+if len(ui_matches) != 1:
+    raise SystemExit(f"Expected one {ui_path}, found {ui_matches}")
+ui_name = ui_matches[0]
+ui_text = entries[ui_name].decode("utf-8")
+old_banner = 'Banner("Simulated market: the backend is running in mock mode (MT5_MOCK=1).", QColors.Amber)'
+new_banner = 'Banner("Virtual demo broker: balance and trades are simulated. Market quotes are requested from SiftingIO.", QColors.Amber)'
+if old_banner in ui_text:
+    ui_text = ui_text.replace(old_banner, new_banner, 1)
+elif new_banner not in ui_text:
+    raise SystemExit("Could not locate the mock-mode banner in DashboardScreen.kt")
+entries[ui_name] = ui_text.encode("utf-8")
 feed_name = name.rsplit("/", 1)[0] + "/sifting_feed.py"
 entries[feed_name] = feed.encode("utf-8")
 
