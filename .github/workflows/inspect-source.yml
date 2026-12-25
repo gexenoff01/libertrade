@@ -1,0 +1,24 @@
+name: Inspect backend source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/inspect-source.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract backend files for integration review
+        run: |
+          unzip -q Libertrade-Full-Source.zip -d src
+          echo "=== BACKEND FILES ==="
+          find src/backend -maxdepth 4 -type f | sort
+          for f in src/backend/app/main.py src/backend/app/mt5_client.py src/backend/app/trading.py src/backend/requirements.txt; do
+            if [ -f "$f" ]; then
+              echo "=== FILE: $f ==="
+              sed -n '1,260p' "$f"
+            fi
+          done
