@@ -225,19 +225,19 @@ if "BTCUSD" not in text:
 feed_line = 'self.feed = None if os.getenv("PYTEST_CURRENT_TEST") else SiftingFeed(self.BASE.keys())'
 if feed_line not in text:
     text = re.sub(
-        r'(class MockClient:[\\s\\S]*?def __init__\\(self, cfg: Config\\):[\\s\\S]*?self\\.next_ticket = 1000)\\n',
-        r'\\1\\n        ' + feed_line + '\\n',
+        r'(class MockClient:[\s\S]*?def __init__\(self, cfg: Config\):[\s\S]*?self\.next_ticket = 1000)\n',
+        r'\1\n        ' + feed_line + '\n',
         text,
         count=1,
     )
 text = re.sub(
-    r'(?m)^(        self\\.feed = (?:None if os\\.getenv\\("PYTEST_CURRENT_TEST"\\) else )?SiftingFeed\\(self\\.BASE\\.keys\\(\\)\\)\\n){2,}',
-    '        ' + feed_line + '\\n',
+    r'(?m)^(        self\.feed = (?:None if os\.getenv\("PYTEST_CURRENT_TEST"\) else )?SiftingFeed\(self\.BASE\.keys\(\)\)\n){2,}',
+    '        ' + feed_line + '\n',
     text,
 )
 text = re.sub(
-    r'(class MockClient:[\\s\\S]*?    def connect\\(self\\):)\\n        (?:pass|if self\\.feed is not None:[\\s\\S]*?self\\.feed\\.connect\\(\\))',
-    r'\\1\\n        if self.feed is not None:\\n            self.feed.connect()',
+    r'(class MockClient:[\s\S]*?    def connect\(self\):)\n        (?:pass|if self\.feed is not None:[\s\S]*?self\.feed\.connect\(\))',
+    r'\1\n        if self.feed is not None:\n            self.feed.connect()',
     text,
     count=1,
 )
