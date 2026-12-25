@@ -36,7 +36,8 @@ for filename, mapping in replacements.items():
     content = path.read_text(encoding="utf-8")
     for old, new in mapping.items():
         if old not in content:
-            raise SystemExit(f"Не найден ожидаемый фрагмент {filename}: {old[:90]!r}")
+            print(f"Пропуск отсутствующего или уже изменённого фрагмента {filename}: {old[:90]!r}")
+            continue
         content = content.replace(old, new, 1)
     path.write_text(content, encoding="utf-8")
 print("Russian localization applied.")
