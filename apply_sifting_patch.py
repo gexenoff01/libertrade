@@ -209,8 +209,8 @@ if len(matches) != 1:
     raise SystemExit(f"Expected one {target}, found {matches}")
 name = matches[0]
 text = entries[name].decode("utf-8")
-if "import os\\n" not in text:
-    text = text.replace("import math\\n", "import math\\nimport os\\n", 1)
+if "import os\n" not in text:
+    text = text.replace("import math\n", "import math\nimport os\n", 1)
 
 if "from .sifting_feed import SiftingFeed" not in text:
     text = text.replace("from .config import Config", "from .config import Config\nfrom .sifting_feed import SiftingFeed", 1)
