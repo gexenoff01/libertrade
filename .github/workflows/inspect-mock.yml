@@ -1,0 +1,24 @@
+name: Inspect mock status wiring
+on:
+  push:
+    branches:
+      - libertrade/zip-build
+    paths:
+      - "inspect-mock-trigger.txt"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect source archive
+        run: |
+          mkdir -p /tmp/libertrade
+          unzip -q Libertrade-Full-Source.zip -d /tmp/libertrade
+          echo "=== MOCK / MT5 / SIFTING references ==="
+          grep -RniE 'MOCK|mock|MT5|Sifting|sifting' /tmp/libertrade/app/src/main/java /tmp/libertrade/backend/app | head -n 250 || true
+          echo "=== backend mt5 client ==="
+          sed -n '1,280p' /tmp/libertrade/backend/app/mt5_client.py
+          echo "=== backend main routes ==="
+          grep -nE 'health|status|mock|MT5|quote|tick' /tmp/libertrade/backend/app/main.py || true
