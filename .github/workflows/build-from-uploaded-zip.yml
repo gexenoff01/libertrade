@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'Libertrade-scalping-update.zip'
+      - 'patch_sources.py'
       - '.github/workflows/build-from-uploaded-zip.yml'
   workflow_dispatch:
 jobs:
@@ -17,6 +18,8 @@ jobs:
           unzip -q Libertrade-scalping-update.zip -d src
           test -f src/settings.gradle.kts
           test -d src/app
+      - name: Fix escaped newlines in Kotlin sources
+        run: python patch_sources.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
