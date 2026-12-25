@@ -18,6 +18,14 @@ jobs:
           unzip -q Libertrade-scalping-update.zip -d src
           test -f src/settings.gradle.kts
           test -d src/app
+      - name: Inspect backend and market data integration
+        run: |
+          echo "=== PROJECT FILES ==="
+          find src -maxdepth 4 -type f | sort | head -250
+          echo "=== BACKEND ENTRYPOINTS ==="
+          find src -type f \( -name "main.py" -o -name "app.py" -o -name "requirements.txt" -o -name "pyproject.toml" \) -print
+          echo "=== MARKET DATA REFERENCES ==="
+          grep -RniE "yfinance|yahoo|twelvedata|alpha.?vantage|binance|quote|ticker|price|market.?data|websocket|MT5_MOCK" src/backend src 2>/dev/null | head -250 || true
       - name: Fix escaped newlines in Kotlin sources
         run: python patch_sources.py
       - uses: actions/setup-java@v4
