@@ -9,6 +9,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: unzip -q Libertrade-Full-Source.zip -d src
+      - name: Inspect MT5 mock and SiftingIO wiring
+        run: |
+          echo "=== app status flags ==="
+          grep -RniE 'MOCK|mock|MT5|Sifting|sifting' app/src/main/java backend/app | head -n 220 || true
+          echo "=== backend MT5 client ==="
+          sed -n '1,280p' backend/app/mt5_client.py
+          echo "=== backend routes ==="
+          grep -nE 'health|status|mock|MT5|quote|tick' backend/app/main.py || true
       - name: Apply Russian interface translations
         run: python localized/apply_ru.py src
       - run: pip install -r requirements.txt pytest httpx==0.27.2 && python -m pytest -q
