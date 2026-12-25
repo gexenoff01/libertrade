@@ -26,6 +26,21 @@ jobs:
           find src -type f \( -name "main.py" -o -name "app.py" -o -name "requirements.txt" -o -name "pyproject.toml" \) -print
           echo "=== MARKET DATA REFERENCES ==="
           grep -RniE "yfinance|yahoo|twelvedata|alpha.?vantage|binance|quote|ticker|price|market.?data|websocket|MT5_MOCK" src/backend src 2>/dev/null | head -250 || true
+      - name: Inspect demo reset, symbol selection and localization
+        run: |
+          echo "=== ALL APP FILES ==="
+          find src/app/src/main -type f | sort
+          echo "=== RESET / SYMBOL / LANGUAGE REFERENCES ==="
+          grep -RniE "reset|GBP.?USD|symbol|locale|language|Русск|English|demo|balance|history|closeAll" src/app/src/main src/backend/app 2>/dev/null | head -500 || true
+          echo "=== APP SOURCE CONTENTS ==="
+          find src/app/src/main -type f \( -name "*.kt" -o -name "*.xml" \) -print0 | while IFS= read -r -d '' f; do
+            echo "----- $f -----"
+            sed -n '1,260p' "$f"
+          done
+          echo "=== BACKEND SOURCE CONTENTS ==="
+          for f in src/backend/app/main.py src/backend/app/mt5_client.py src/backend/app/db.py src/backend/app/trading.py src/backend/app/config.py; do
+            if [ -f "$f" ]; then echo "----- $f -----"; sed -n '1,340p' "$f"; fi
+          done
       - name: Fix escaped newlines in Kotlin sources
         run: python patch_sources.py
       - uses: actions/setup-java@v4
