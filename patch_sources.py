@@ -14,7 +14,7 @@ def replace_once(text, old, new, label):
 for filename in ("Models.kt", "SettingsScreen.kt"):
     p = root / filename
     s = p.read_text(encoding="utf-8")
-    s = s.replace(r"\\n    ", "\\n    ")
+    s = s.replace("\\n    ", "\n    ")
     p.write_text(s, encoding="utf-8")
 
 # API sends the selected amount to the authenticated backend endpoint.
