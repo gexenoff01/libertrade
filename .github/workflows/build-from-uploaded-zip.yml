@@ -1,0 +1,34 @@
+name: Build APK from uploaded archive
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Libertrade-scalping-update.zip'
+      - '.github/workflows/build-from-uploaded-zip.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive
+        run: |
+          mkdir -p src
+          unzip -q Libertrade-scalping-update.zip -d src
+          test -f src/settings.gradle.kts
+          test -d src/app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: src
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Libertrade-scalping-debug-apk
+          path: src/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
