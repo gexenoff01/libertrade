@@ -5,6 +5,7 @@ on:
       - libertrade/zip-build
     paths:
       - "apply_sifting_patch.py"
+      - "apply_quotes_refresh_patch.py"
       - ".github/workflows/apply-sifting-feed.yml"
 permissions:
   contents: write
@@ -20,11 +21,13 @@ jobs:
           python-version: "3.12"
       - name: Patch backend inside source archive
         run: python apply_sifting_patch.py
+      - name: Add manual quote refresh API and Android button
+        run: python apply_quotes_refresh_patch.py
       - name: Commit patched source archive
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Libertrade-Full-Source.zip
-          git commit -m "Connect SiftingIO real market data to demo quotes"
+          git commit -m "Add manual SiftingIO quote refresh button"
           git pull --rebase origin libertrade/zip-build
           git push
